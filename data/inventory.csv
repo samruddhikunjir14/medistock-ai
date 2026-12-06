@@ -1,0 +1,13 @@
+facility,medicine,current_stock,daily_usage,usage_7d_avg,usage_30d_avg,lead_time_days,safety_stock,expiry_date,batch_units,transit_days,unit_cost
+City General Hospital,Medicine X,5,3,3.0,2.8,5,8,2027-04-15,5,1,12
+City General Hospital,Medicine Y,80,2,2.1,1.9,4,10,2027-06-10,40,1,18
+City General Hospital,Medicine Z,20,1,1.0,1.1,6,8,2027-03-20,20,1,25
+Riverside Medical Centre,Medicine X,100,2,2.0,1.8,4,15,2027-01-20,50,2,12
+Riverside Medical Centre,Medicine Y,10,3,3.2,2.8,5,12,2027-05-01,10,2,18
+Riverside Medical Centre,Medicine Z,15,2,2.0,1.8,5,10,2027-02-12,15,2,25
+Northside Hospital,Medicine X,20,2,2.0,1.9,4,10,2027-05-18,20,3,12
+Northside Hospital,Medicine Y,15,1,1.0,1.1,5,8,2027-01-12,15,3,18
+Northside Hospital,Medicine Z,120,2,2.1,1.9,6,15,2027-06-30,60,3,25
+East Community Hospital,Medicine X,35,1,1.0,1.1,3,8,2027-07-15,35,2,12
+East Community Hospital,Medicine Y,45,1,1.0,1.0,4,8,2027-02-01,25,2,18
+East Community Hospital,Medicine Z,8,2,2.1,1.9,5,12,2027-05-10,8,2,25
