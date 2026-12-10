@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediStock AI | Supply Intelligence</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--ink:#14243a;--muted:#68788d;--line:#e4eaf2;--blue:#2357d5;--teal:#0d9488;--red:#c2414b;--amber:#b7791f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#10243e;color:#fff;padding:24px max(22px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{font-size:21px;font-weight:750;letter-spacing:-.4px}.brand span{color:#73d7ca}.sub{color:#c5d2e2;font-size:13px;margin-top:3px}
+main{max-width:1180px;margin:28px auto;padding:0 20px}.top{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:20px}h1{font-size:25px;margin:0 0 5px;letter-spacing:-.6px}.muted{color:var(--muted)}button{border:0;border-radius:9px;background:var(--blue);color:white;padding:10px 15px;font-weight:650;cursor:pointer}button:hover{filter:brightness(.94)}
+.status{font-size:12px;color:#cbd5e1}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.metric,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px #1d35570a}.metric{padding:17px}.metric .label{font-size:12px;color:var(--muted);font-weight:650}.metric .value{font-size:29px;font-weight:750;margin-top:5px;letter-spacing:-1px}.metric .hint{font-size:12px;color:var(--muted)}
+.panel{padding:18px;margin:16px 0}.panel h2{font-size:17px;margin:0 0 14px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0 12px}.tabs button{background:#e8eef8;color:#42536b}.tabs button.active{background:var(--blue);color:white}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px;font-size:13px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:#53657c;font-size:11px;text-transform:uppercase;letter-spacing:.45px;background:#f8fafd}tr:last-child td{border-bottom:0}.pill{display:inline-block;border-radius:99px;padding:3px 8px;font-size:11px;font-weight:700;background:#edf2f8;color:#40536b}.pill.High,.pill.URGENT,.pill.Critical{background:#feecee;color:#a92e3a}.pill.Medium,.pill.MONITOR,.pill.Warning{background:#fff4dd;color:#986313}.pill.Low,.pill.OK{background:#e6f6f1;color:#087b68}.error{padding:14px;border-radius:10px;background:#fff0f0;color:#a52b35}.loading{color:var(--muted);padding:22px 0}.foot{font-size:12px;color:var(--muted);padding:12px 2px 30px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){header{align-items:flex-start;flex-direction:column}.top{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr 1fr}.metric .value{font-size:24px}main{padding:0 13px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">MediStock <span>AI</span></div><div class="sub">Medicine supply intelligence dashboard</div></div><div class="status">SIMULATED DATA · PROTOTYPE</div></header>
+<main>
+<div class="top"><div><h1>Inventory overview</h1><div class="muted">Monitor stock risk, expiry, redistribution and procurement.</div></div><button id="refresh">Refresh data ↻</button></div>
+<section class="grid" id="metrics"><div class="loading">Loading dashboard…</div></section>
+<nav class="tabs" id="tabs">
+<button class="active" data-tab="forecasts">Stockout forecast</button><button data-tab="expiry">Expiry alerts</button><button data-tab="redistribution">Redistribution</button><button data-tab="procurement">Procurement</button><button data-tab="decisions">Decision log</button>
+</nav>
+<section class="panel"><h2 id="table-title">Stockout forecast</h2><div id="table-content" class="loading">Connecting to backend…</div></section>
+<div class="foot">MediStock AI is a hackathon prototype using simulated inventory data. Forecasts and recommendations are heuristic decision support, not clinical or operational instructions. Validate all actions with authorised healthcare staff.</div>
+</main>
+<script>
+const API_BASE = "PASTE_RENDER_BACKEND_URL_HERE";
+let dashboardData = null;
+const titles={forecasts:"Stockout forecast",expiry:"Expiry alerts",redistribution:"Redistribution proposals",procurement:"Procurement plan",decisions:"Explainable decision log"};
+function esc(v){return String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function pill(v){const s=String(v??"");return '<span class="pill '+esc(s.split(":")[0].split(" ")[0])+'">'+esc(s)+'</span>';}
+function renderMetrics(s){const items=[["Facilities",s.facilities,"Participating facilities"],["Medicine records",s.medicine_records,"Inventory entries"],["High stockout risk",s.high_risk_records,"Require urgent review"],["Expiry alerts",s.expiry_alerts,"Require batch verification"]];document.getElementById("metrics").innerHTML=items.map(x=>'<article class="metric"><div class="label">'+x[0]+'</div><div class="value">'+x[1]+'</div><div class="hint">'+x[2]+'</div></article>').join("");}
+const columns={
+forecasts:[["Facility","facility"],["Medicine","medicine"],["Stock","current_stock"],["Daily usage forecast","forecast_daily_usage"],["Days to stockout","days_until_stockout"],["Lead time (days)","lead_time_days"],["Risk","risk_level"]],
+expiry:[["Facility","facility"],["Medicine","medicine"],["Stock","current_stock"],["Batch units","batch_units"],["Expiry date","expiry_date"],["Days to expiry","days_to_expiry"],["Status","expiry_status"]],
+redistribution:[["Medicine","medicine"],["From","from_facility"],["To","to_facility"],["Units proposed","proposed_units"],["Transit days","estimated_transit_days"],["Reason","reason"]],
+procurement:[["Facility","facility"],["Medicine","medicine"],["Current stock","current_stock"],["Daily usage","forecast_daily_usage"],["Target cover (days)","target_cover_days"],["Order units","recommended_order"],["Estimated value","estimated_order_value"]],
+decisions:[["Priority","priority"],["Facility","facility"],["Medicine","medicine"],["Explanation","explanation"],["Recommendation","recommendation"]]};
+function renderTable(tab){const rows=dashboardData?.[tab]||[];document.getElementById("table-title").textContent=titles[tab];if(!rows.length){document.getElementById("table-content").innerHTML='<div class="muted">No records to display.</div>';return;}const cols=columns[tab];document.getElementById("table-content").innerHTML='<div class="table-wrap"><table><thead><tr>'+cols.map(c=>'<th>'+c[0]+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+((c[1]==="risk_level"||c[1]==="expiry_status"||c[1]==="priority")?pill(r[c[1]]):esc(r[c[1]]))+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';}
+async function load(){const area=document.getElementById("table-content");try{if(API_BASE.includes("PASTE_RENDER"))throw new Error("Backend URL has not been configured yet. Add your Render service URL in frontend/index.html.");const res=await fetch(API_BASE.replace(/\/$/,"")+"/api/dashboard");if(!res.ok)throw new Error("Backend returned HTTP "+res.status);dashboardData=await res.json();renderMetrics(dashboardData.summary);renderTable(document.querySelector(".tabs button.active").dataset.tab);}catch(e){area.innerHTML='<div class="error">'+esc(e.message)+'</div>';document.getElementById("metrics").innerHTML="";}}
+document.getElementById("refresh").addEventListener("click",load);
+document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(!b)return;document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));if(dashboardData)renderTable(b.dataset.tab);});
+load();
+</script>
+</body>
+</html>
