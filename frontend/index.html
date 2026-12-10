@@ -28,7 +28,7 @@ main{max-width:1180px;margin:28px auto;padding:0 20px}.top{display:flex;justify-
 <div class="foot">MediStock AI is a hackathon prototype using simulated inventory data. Forecasts and recommendations are heuristic decision support, not clinical or operational instructions. Validate all actions with authorised healthcare staff.</div>
 </main>
 <script>
-const API_BASE = "PASTE_RENDER_BACKEND_URL_HERE";
+const API_BASE = "https://medistock-ai-jmke.onrender.com";
 let dashboardData = null;
 const titles={forecasts:"Stockout forecast",expiry:"Expiry alerts",redistribution:"Redistribution proposals",procurement:"Procurement plan",decisions:"Explainable decision log"};
 function esc(v){return String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
