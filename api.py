@@ -1,4 +1,5 @@
 from pathlib import Path
+import logging
 import pandas as pd
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,6 +11,8 @@ from medistock import (
 BASE_DIR = Path(__file__).resolve().parent
 DATA_PATH = BASE_DIR / "data" / "inventory.csv"
 
+logger = logging.getLogger(__name__)
+
 app = FastAPI(
     title="MediStock AI API",
     description="Inventory intelligence API using simulated healthcare inventory data.",
@@ -18,7 +21,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Restrict to the deployed Vercel domain after frontend deployment.
+    allow_origins=["https://medistock-ai-frontend-psi.vercel.app"],
     allow_credentials=False,
     allow_methods=["GET"],
     allow_headers=["*"],
@@ -69,5 +72,6 @@ def dashboard():
             "procurement": data["procurement"].to_dict(orient="records"),
             "decisions": data["decisions"].to_dict(orient="records"),
         }
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Unable to build dashboard data: {exc}")
+    except Exception:
+        logger.exception("Dashboard generation failed")
+        raise HTTPException(status_code=500, detail="Unable to build dashboard data. Check server logs.")
